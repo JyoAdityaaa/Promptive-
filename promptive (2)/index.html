@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline'; img-src * data: blob:; font-src * data:; connect-src *;">
+    <title>Promptive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Poppins:wght@300;400;500;600;700&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Raleway', 'sans-serif'],
+              heading: ['Poppins', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            },
+            colors: {
+              // Premium Lavender Brand Palette
+              brand: {
+                50: '#F5F3FF',
+                100: '#EDE9FE',
+                200: '#DDD6FE',
+                300: '#C4B5FD',
+                400: '#A78BFA',
+                500: '#8B5CF6', // Primary Violet
+                600: '#7C3AED',
+                700: '#6D28D9',
+                800: '#5B21B6',
+                900: '#4C1D95',
+              },
+              // Light Mode: Cream & Warm Neutrals
+              cream: {
+                50: '#FAF9F7', // Main Light Background (Ivory/Off-white)
+                100: '#F5F2EB', // Secondary Warmth
+                200: '#E6E2D8', // Borders
+                300: '#D1CCC0',
+                900: '#1C1917', // Text
+              },
+              // Dark Mode: Deep Navy & Indigo
+              navy: {
+                950: '#0B1121', // Main Dark Background
+                900: '#0F172A',
+                800: '#1E293B', // Card Surface
+                700: '#334155', // Borders
+                600: '#475569',
+              },
+              // Keep slate for utility compatibility, mapped to nicer tones
+              slate: {
+                850: '#162032',
+                900: '#0F172A',
+                800: '#1E293B',
+                750: '#2D3748',
+              }
+            },
+            boxShadow: {
+              'soft': '0 4px 20px -2px rgba(200, 190, 180, 0.2)', // Creamy shadow
+              'stripe': '0 13px 27px -5px rgba(50, 50, 93, 0.1), 0 8px 16px -8px rgba(0, 0, 0, 0.1)',
+              'stripe-hover': '0 30px 60px -12px rgba(50, 50, 93, 0.15), 0 18px 36px -18px rgba(0, 0, 0, 0.1)',
+              'glow': '0 0 80px -10px rgba(139, 92, 246, 0.4)',
+              'dark-glow': '0 0 60px -15px rgba(139, 92, 246, 0.5)',
+              'bloom': '0 0 20px 2px rgba(139, 92, 246, 0.15)',
+            },
+            animation: {
+              'float': 'float 6s ease-in-out infinite',
+              'hi-pulse': 'hi-pulse 3s ease-in-out infinite',
+              'glow-sweep': 'glow-sweep 1.5s ease-in-out infinite',
+            },
+            keyframes: {
+              'float': {
+                '0%, 100%': { transform: 'translateY(0)' },
+                '50%': { transform: 'translateY(-20px)' },
+              },
+              'hi-pulse': {
+                '0%, 100%': { opacity: '1', transform: 'translateY(0)' },
+                '50%': { opacity: '0.8', transform: 'translateY(-3px)' },
+              },
+              'glow-sweep': {
+                '0%': { transform: 'translateX(-100%) skewX(-15deg)' },
+                '100%': { transform: 'translateX(200%) skewX(-15deg)' },
+              }
+            },
+          },
+        },
+      }
+    </script>
+    <style>
+      body {
+        /* Default to new cream background */
+        background-color: #FAF9F7;
+        color: #1C1917;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        transition: background-color 0.4s ease, color 0.4s ease;
+      }
+      .dark body {
+        /* Default to new navy background */
+        background-color: #0B1121;
+        color: #F1F5F9; 
+      }
+      /* Smooth scrolling */
+      html {
+        scroll-behavior: smooth;
+      }
+      /* Custom scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #D1CCC0;
+        border-radius: 4px;
+      }
+      .dark ::-webkit-scrollbar-thumb {
+        background: #334155;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #9CA3AF;
+      }
+      
+      /* Diagonal Glow Utility */
+      .card-glow-wrapper {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        border-radius: inherit;
+        pointer-events: none;
+      }
+      .card-glow-sweep {
+        position: absolute;
+        top: 0;
+        left: -150%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          to right,
+          transparent 0%,
+          rgba(255, 255, 255, 0.3) 40%,
+          rgba(255, 255, 255, 0.4) 50%,
+          rgba(255, 255, 255, 0.3) 60%,
+          transparent 100%
+        );
+        transform: skewX(-25deg);
+        transition: left 0.75s ease;
+      }
+      .group:hover .card-glow-sweep {
+        left: 150%;
+        transition: left 0.75s ease;
+      }
+      
+      .dark .card-glow-sweep {
+        background: linear-gradient(
+          to right,
+          transparent 0%,
+          rgba(139, 92, 246, 0.1) 40%,
+          rgba(139, 92, 246, 0.2) 50%,
+          rgba(139, 92, 246, 0.1) 60%,
+          transparent 100%
+        );
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.32.0",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.556.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
+    "react/": "https://aistudiocdn.com/react@^19.2.1/",
+    "react": "https://aistudiocdn.com/react@^19.2.1"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>

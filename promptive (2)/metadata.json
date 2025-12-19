@@ -1,0 +1,5 @@
+{
+  "name": "Promptive",
+  "description": "A centralized, modern hub for managing AI and coding prompts with a Stripe-inspired design.",
+  "requestFramePermissions": []
+}
